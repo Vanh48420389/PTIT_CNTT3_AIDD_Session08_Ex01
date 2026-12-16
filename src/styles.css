@@ -303,3 +303,12 @@ select {
   accent-color: var(--primary);
   cursor: pointer;
 }
+
+.app-footer {
+  margin-top: 28px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 0.85rem;
+  line-height: 1.45;
+}

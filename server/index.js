@@ -1,9 +1,51 @@
 import {createServer} from 'node:http';
+import {existsSync, readFileSync, statSync} from 'node:fs';
+import path from 'node:path';
+import {fileURLToPath} from 'node:url';
 import {db} from './db.js';
+
+const PORT = Number(process.env.PORT) || 5191;
+const DIST_DIR = path.resolve(fileURLToPath(new URL('../dist', import.meta.url)));
+
+const MIME_TYPES = {
+  '.html': 'text/html; charset=utf-8',
+  '.js': 'application/javascript; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.json': 'application/json; charset=utf-8',
+  '.svg': 'image/svg+xml',
+  '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.ico': 'image/x-icon',
+  '.woff2': 'font/woff2',
+};
 
 const send = (response, status, body) => {
   response.writeHead(status, {'content-type': 'application/json; charset=utf-8'});
   response.end(JSON.stringify(body));
+};
+
+const serveStatic = (request, response, pathname) => {
+  if (request.method !== 'GET' && request.method !== 'HEAD') {
+    return send(response, 404, {error: 'Không tìm thấy'});
+  }
+  const indexFile = path.join(DIST_DIR, 'index.html');
+  if (!existsSync(indexFile)) {
+    response.writeHead(503, {'content-type': 'text/plain; charset=utf-8'});
+    return response.end('Chưa build giao diện. Hãy chạy npm run build trước.');
+  }
+  const relativePath = pathname === '/' ? 'index.html' : pathname.replace(/^\/+/, '');
+  const candidate = path.resolve(DIST_DIR, relativePath);
+  const insideDist = candidate === DIST_DIR || candidate.startsWith(`${DIST_DIR}${path.sep}`);
+  const filePath = insideDist && existsSync(candidate) && statSync(candidate).isFile() ? candidate : indexFile;
+  const ext = path.extname(filePath).toLowerCase();
+  const contentType = MIME_TYPES[ext] || 'application/octet-stream';
+  const content = readFileSync(filePath);
+  response.writeHead(200, {'content-type': contentType});
+  if (request.method === 'HEAD') {
+    return response.end();
+  }
+  return response.end(content);
 };
 
 const readJson = async (request) => {
@@ -146,5 +188,8 @@ createServer(async (request, response) => {
     const booking = formatBooking(db.prepare(`${BOOKING_SELECT} WHERE b.id = ?`).get(newId));
     return send(response, 200, {ok: true, booking});
   }
-  return send(response, 404, {error: 'Không tìm thấy'});
-}).listen(5191, () => console.log('API: http://localhost:5191'));
+  if (url.pathname.startsWith('/api/')) {
+    return send(response, 404, {error: 'Không tìm thấy'});
+  }
+  return serveStatic(request, response, url.pathname);
+}).listen(PORT, '0.0.0.0', () => console.log(`App & API: http://localhost:${PORT}`));

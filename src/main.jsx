@@ -51,6 +51,9 @@ function App() {
       {screen === 'rooms' && <Rooms onBookRoom={handleBookRoom} />}
       {screen === 'book' && <BookingForm initialRoomId={selectedRoomId} />}
       {screen === 'my' && <MyBookings onBookRoom={() => handleBookRoom()} />}
+      <footer className="app-footer">
+        Bản 0.1 (thử nghiệm): dữ liệu lưu tạm trên SQLite và có thể quay về dữ liệu mẫu khi máy chủ miễn phí ngủ hoặc khởi động lại.
+      </footer>
     </main>
   );
 }
