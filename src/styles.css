@@ -149,6 +149,13 @@ select {
   font-size: 0.92rem;
 }
 
+.booking-equipment {
+  margin: 6px 0 0;
+  color: var(--text);
+  font-size: 0.92rem;
+  font-weight: 500;
+}
+
 .booking-actions {
   display: flex;
   gap: 8px;

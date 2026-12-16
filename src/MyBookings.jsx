@@ -142,6 +142,9 @@ export default function MyBookings({onBookRoom}) {
                     <p className="booking-time">
                       {formatDate(booking.date)} · {booking.startTime}–{booking.endTime}
                     </p>
+                    {booking.equipment?.length > 0 && (
+                      <p className="booking-equipment">Cần: {booking.equipment.join(', ')}</p>
+                    )}
                   </div>
                   <div className="booking-actions">
                     {isConfirming ? (
